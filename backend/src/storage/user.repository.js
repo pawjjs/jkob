@@ -35,6 +35,6 @@ export function createUserRepository(db) {
             }
             
         }
-        return { existsByUsername, existsByEmail, save };
+        return { existsByUsername, existsByEmail, save, checkLoginAndPassword };
     }
     

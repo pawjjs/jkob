@@ -9,6 +9,8 @@ import { createUserRepository } from "./storage/user.repository.js";
 import { createUserService } from "./services/user.service.js";
 import { createUserController } from "./controllers/userController.js";
 import { createUserRouter } from "./routes/userRoutes.js";
+import { createLoginRouter } from "./routes/userRoutes.js";
+
 const app = express();
 
 app.use(express.json());
@@ -17,7 +19,9 @@ const spec = YAML.parse(
     readFileSync(new URL("./openapi.yaml", import.meta.url), "utf8")
 );
 
-app.use("/api/users", createUserRouter(createUserController(createUserService(createUserRepository(db)))));
+app.use("/api/users/", createLoginRouter(createUserController(createUserService(createUserRepository(db)))));
+
+app.use("/api/users/", createUserRouter(createUserController(createUserService(createUserRepository(db)))));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
 

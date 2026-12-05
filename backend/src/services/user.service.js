@@ -8,6 +8,9 @@ export function createUserService(userRepository) {
                 throw Error("Użytkownik o podanym adresie email już istnieje.");
             }
             return await userRepository.save({ username, password, email, created_at: new Date().toISOString() });
+    },
+    async loginUser(username, password) {
+        return await userRepository.checkLoginAndPassword(username, password);
     }
 }
 }

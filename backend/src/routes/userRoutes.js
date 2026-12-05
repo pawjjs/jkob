@@ -5,3 +5,9 @@ export function createUserRouter(userController) {
         router.post("/register", userController.registerUser);
         return router;
 }
+
+export function createLoginRouter(userController) {
+        const router = Router();
+        router.post("/login", userController.loginUser);
+        return router;
+}

@@ -32,6 +32,20 @@ export function createUserController(userService) {
                     console.error("Błąd podczas rejestracji użytkownika:", error);
                     return res.status(500).json({ error: "Wystąpił błąd podczas rejestracji użytkownika." });
                 }
-        }
+        },
+            async loginUser(req, res) {
+            const { username, password } = req.body;
+            try {
+                const user = await userService.loginUser(username, password);
+                console.log("Logowanie udane.")
+                console.log(user)
+                //todo autoryzacja, sesja
+                return res.status(200).json({ message: "Zalogowano pomyślnie!" });
+            } catch (error) {
+                console.error("Błąd podczas logowania użytkownika:", error);
+                return res.status(401).json({ error: "Nieprawidłowa nazwa użytkownika lub hasło." });
+            }
+
     }
+}
 }
