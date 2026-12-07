@@ -3,3 +3,4 @@
 /backend/data/post
 /backend/data/dormsy.db
 /backend/data/dormsy.db-*
+/node_modules/
