@@ -20,3 +20,11 @@ CREATE TABLE IF NOT EXISTS game_players (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_game_players_unique
 ON game_players (game_id, player_id);
+
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
