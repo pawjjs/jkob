@@ -5,12 +5,12 @@ export function createUserController(userService) {
             async registerUser(req, res) {
                 const { username, password, email } = req.body;
                 await body("password")
-                .isString().withMessage(`Hasło musi składać się z liter i cyfr.`)
+                .isString().withMessage("Hasło musi składać się z liter i cyfr.")
                 .isLength({ min: 8, max: 32 }).withMessage("Hasło musi mieć od 8 do 32 znaków")
                 .run(req);
 
                 await body("username")
-                .isString().withMessage(`Nazwa użytkownika musi składać się z liter i cyfr.`)
+                .isString().withMessage("Nazwa użytkownika musi składać się z liter i cyfr.")
                 .isLength({ min: 5, max: 12 }).withMessage("Nazwa użytkownika musi mieć od 5 do 12 znaków")
                 .run(req);
 

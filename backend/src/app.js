@@ -5,11 +5,11 @@ import { readFileSync } from "node:fs";
 import playersRouter from "./routes/players.js";
 import gamesRouter from "./routes/games.js";
 import { db } from "./storage/db.js";
-import { createUserRepository } from "./storage/user.repository.js";
-import { createUserService } from "./services/user.service.js";
+import { createUserRepository } from "./storage/userRepository.js";
+import { createUserService } from "./services/userService.js";
 import { createUserController } from "./controllers/userController.js";
-import { createUserRouter } from "./routes/userRoutes.js";
-import { createLoginRouter } from "./routes/userRoutes.js";
+import { createUserRouter } from "./routes/userRouter.js";
+import { createLoginRouter } from "./routes/userRouter.js";
 
 const app = express();
 
