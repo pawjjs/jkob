@@ -1,5 +1,6 @@
 import argon2 from 'argon2';
 
+
 export function createUserRepository(db) {
 
     const saveUserQuery = db.prepare('INSERT INTO users (username, password, email, created_at) VALUES (?, ?, ?, ?)');
