@@ -10,6 +10,7 @@ import { createUserService } from "./services/userService.js";
 import { createUserController } from "./controllers/userController.js";
 import { createUserRouter } from "./routes/userRouter.js";
 import { createLoginRouter } from "./routes/userRouter.js";
+import session from "express-session";
 
 const app = express();
 
@@ -18,6 +19,22 @@ app.use(express.json());
 const spec = YAML.parse(
     readFileSync(new URL("./openapi.yaml", import.meta.url), "utf8")
 );
+
+app.use(session({
+    name: 'sid', 
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60
+    }
+}));
+
+
 
 app.use("/api/users/", createLoginRouter(createUserController(createUserService(createUserRepository(db)))));
 
