@@ -37,10 +37,17 @@ export function createUserController(userService) {
             const { username, password } = req.body;
             try {
                 const user = await userService.loginUser(username, password);
-                console.log("Logowanie udane.")
+                
                 console.log(user)
-                //todo autoryzacja, sesja
-                return res.status(200).json({ message: "Zalogowano pomyślnie!" });
+                //todo autoryzacja, sesja + role
+                
+                req.session.save(err => {
+                    if (err) return res.status(500).end();
+                    res.json({ user });
+                });
+                
+                console.log("Logowanie udane.")
+                return res.status(200).json({ user, accessToken, message: "Zalogowano pomyślnie!" });
             } catch (error) {
                 console.error("Błąd podczas logowania użytkownika:", error);
                 return res.status(401).json({ error: "Nieprawidłowa nazwa użytkownika lub hasło." });
