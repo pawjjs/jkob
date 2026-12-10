@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { onBeforeUnmount, onMounted } from "vue";
 import { useGames } from "../composables/useGames";
 import { usePlayers } from "../composables/usePlayers";
 import GameCard from "../components/GameCard.vue";
@@ -13,6 +13,8 @@ const {
         error,
         fetchGames,
         createGame,
+        connectLobby,
+        disconnectLobby,
         joinGame
 } = useGames();
 
@@ -27,7 +29,10 @@ const {
 onMounted(() => {
         fetchGames();
         fetchPlayers();
+        connectLobby(fetchPlayers);
 });
+
+onBeforeUnmount(disconnectLobby);
 
 async function handleCreateGame(name) {
         await createGame(name);
@@ -37,10 +42,10 @@ async function handleRegister(data) {
         await createPlayer(data.nick, data.team);
 }
 
-async function handleJoinGame(gameId) {
+function handleJoinGame(gameId) {
         if (!currentPlayer.value) return;
 
-        await joinGame(gameId, currentPlayer.value.id);
+        joinGame(gameId, currentPlayer.value.id);
 }
 </script>
 
