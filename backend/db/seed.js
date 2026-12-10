@@ -1,11 +1,18 @@
 // czysci baze i ustawia testowe dane
 import { db } from "../src/storage/db.js";
 
+const users = [
+    { email: "ala@example.com", password: "TestoweHaslo1!" },
+    { email: "olek@example.com", password: "TestoweHaslo2!" },
+    { email: "kuba@example.com", password: "TestoweHaslo3!" },
+    { email: "zosia@example.com", password: "TestoweHaslo4!" }
+];
+
 const players = [
-    { nick: "Ala", team: "Team1" },
-    { nick: "Olek", team: "Team2" },
-    { nick: "Kuba", team: "Team3" },
-    { nick: "Zosia", team: "Team4" }
+    {user_id: 1, nick: "ala"},
+    {user_id: 2, nick: "olek"},
+    {user_id: 3, nick: "kuba"},
+    {user_id: 4, nick: "zosia"}
 ];
 
 const games = [
