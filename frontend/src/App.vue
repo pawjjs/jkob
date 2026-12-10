@@ -1,97 +1,43 @@
 <script setup>
-import { onMounted } from "vue";
-import { useGames } from "./composables/useGames";
-import { usePlayers } from "./composables/usePlayers";
-import GameCard from "./components/GameCard.vue";
-import CreateGameForm from "./components/CreateGameForm.vue";
-import PlayerForm from "./components/PlayerForm.vue";
-
-const {
-        games,
-        loading,
-        creating,
-        error,
-        fetchGames,
-        createGame,
-        joinGame
-} = useGames();
-
-const {
-        players,
-        currentPlayer,
-        error: playerError,
-        fetchPlayers,
-        createPlayer
-} = usePlayers();
-
-onMounted(() => {
-        fetchGames();
-        fetchPlayers();
-});
-
-async function handleCreateGame(name) {
-        await createGame(name);
-}
-
-async function handleRegister(data) {
-        await createPlayer(data.nick, data.team);
-}
-
-async function handleJoinGame(gameId) {
-        if (!currentPlayer.value) return;
-
-        await joinGame(gameId, currentPlayer.value.id);
-}
+import { useRoute } from 'vue-router';
+const route = useRoute();
 </script>
 
 <template>
-    <main>
-        <h1>Dormsy</h1>
-        <p>Witaj w lobby gry!</p>
 
-        <section>
-            <h2>Gracz</h2>
 
-            <div v-if="currentPlayer">
-                <p>
-                    Zalogowano jako:
-                    <strong>{{ currentPlayer.nick }}</strong>
-                </p>
-                <p>Drużyna: {{ currentPlayer.team }}</p>
-            </div>
+    <nav v-if="route.path ==='/'">
+        <RouterLink to="/lobby" class="Router">Profil</RouterLink>
+        <RouterLink to="/lobby" class="Router">Host game</RouterLink>
+        <RouterLink to="/lobby" class="Router">Join game</RouterLink>
+        <RouterLink to="/lobby" class="Router">Ustawienia</RouterLink>
+    </nav>
 
-            <PlayerForm v-else
-                        @register="handleRegister" />
+    <RouterLink v-else to="/">Back</RouterLink>
 
-            <p v-if="playerError" class="form-error">
-                {{ playerError }}
-            </p>
-        </section>
-
-        <section>
-            <h2>Utwórz pokój</h2>
-
-            <CreateGameForm @create="handleCreateGame" />
-
-            <p v-if="creating">Tworzenie pokoju...</p>
-            <p v-if="error" class="form-error">{{ error }}</p>
-        </section>
-
-        <section>
-            <h2>Dostępne pokoje</h2>
-
-            <p v-if="loading">Ładowanie pokoi...</p>
-            <p v-else-if="games.length === 0">
-                Nie ma jeszcze żadnych pokoi.
-            </p>
-            <div v-else class="games-list">
-                <GameCard v-for="game in games"
-                          :key="game.id"
-                          :game="game"
-                          :players="players"
-                          :current-player-id="currentPlayer?.id ?? null"
-                          @join="handleJoinGame" />
-            </div>
-        </section>
-    </main>
+    <RouterView />
 </template>
+
+<style>
+nav{
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    margin: auto;
+    padding: 20px;
+}
+
+.Router{
+    
+    margin: 20px;
+    text-decoration: none;
+    background: black;
+    color: white;
+    border-radius: 10px;
+    padding: 25px 50px 25px 50px;
+    font-family: 'Courier New', Courier, monospace;
+    text-align: center;
+
+}
+</style>
