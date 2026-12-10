@@ -6,6 +6,9 @@ export function useGames() {
     const creating = ref(false);
     const error = ref("");
 
+    let socket;
+    let joining = false;
+
     async function fetchGames() {
         loading.value = true;
         error.value = "";
@@ -44,7 +47,9 @@ export function useGames() {
                 throw new Error(data.error || "Nie udało się utworzyć pokoju");
             }
 
-            games.value.push(data);
+            if (!games.value.some(game => game.id === data.id)) {
+                games.value.push(data);
+            }
             return true;
         } catch (err) {
             error.value = err.message;
@@ -54,36 +59,58 @@ export function useGames() {
         }
     }
 
-    async function joinGame(gameId, playerId) {
-        error.value = "";
+    function connectLobby(onGameUpdated) {
+        const url = new URL("/ws", window.location.href);
+        url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+        socket = new WebSocket(url);
 
-        try {
-            const response = await fetch(`/api/games/${gameId}/players`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ playerId })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || "Nie udało się dołączyć do pokoju");
+        socket.addEventListener("message", ({ data }) => {
+            let message;
+            try {
+                message = JSON.parse(data);
+            } catch {
+                return;
             }
 
-            const index = games.value.findIndex(game => game.id === gameId);
-
-            if (index !== -1) {
-                games.value[index] = data;
+            if (message?.type === "game:joinError") {
+                joining = false;
+                error.value = message.error;
+                return;
             }
+            if (message?.type !== "game:joined" && message?.type !== "game:updated") return;
 
-            return true;
-        } catch (err) {
-            error.value = err.message;
-            return false;
-        }
+            if (message.type === "game:joined") joining = false;
+
+            const game = message.game;
+            const index = games.value.findIndex(room => room.id === game.id);
+            if (index === -1) games.value.push(game);
+            else games.value[index] = game;
+
+            onGameUpdated();
+        });
+
+        socket.addEventListener("close", () => {
+            if (joining) error.value = "Przerwano połączenie z lobby. Odśwież stronę.";
+            joining = false;
+        });
     }
 
-    return { games, loading, creating, error, fetchGames, createGame, joinGame };
+    function disconnectLobby() {
+        socket?.close();
+    }
+
+    function joinGame(gameId, playerId) {
+        if (joining) return;
+
+        if (socket?.readyState !== WebSocket.OPEN) {
+            error.value = "Brak połączenia z lobby. Odśwież stronę i spróbuj ponownie.";
+            return;
+        }
+
+        joining = true;
+        error.value = "";
+        socket.send(JSON.stringify({ type: "game:join", gameId, playerId }));
+    }
+
+    return { games, loading, creating, error, fetchGames, createGame, connectLobby, disconnectLobby, joinGame };
 }

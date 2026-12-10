@@ -6,7 +6,8 @@ export default defineConfig({
     server: {
         port: 3001,
         proxy: {
-            "/api": "http://localhost:3000"
+            "/api": "http://localhost:3000",
+            "/ws": { target: "ws://localhost:3000", ws: true }
         }
     }
 });
