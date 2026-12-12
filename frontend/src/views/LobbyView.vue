@@ -11,11 +11,13 @@ const {
         loading,
         creating,
         error,
+        connectionStatus,
         fetchGames,
         createGame,
         connectLobby,
         disconnectLobby,
-        joinGame
+        joinGame,
+        leaveGame
 } = useGames();
 
 const {
@@ -47,12 +49,18 @@ function handleJoinGame(gameId) {
 
         joinGame(gameId, currentPlayer.value.id);
 }
+
+function handleLeaveGame(gameId) {
+        if (!currentPlayer.value) return;
+
+        leaveGame(gameId, currentPlayer.value.id);
+}
 </script>
 
 <template>
     <main>
         <h1>Dormsy</h1>
-        <p>Witaj w lobby gry!</p>
+        <p role="status">{{ connectionStatus }}</p>
 
         <section>
             <h2>Gracz</h2>
@@ -95,7 +103,8 @@ function handleJoinGame(gameId) {
                           :game="game"
                           :players="players"
                           :current-player-id="currentPlayer?.id ?? null"
-                          @join="handleJoinGame" />
+                          @join="handleJoinGame"
+                          @leave="handleLeaveGame" />
             </div>
         </section>
     </main>

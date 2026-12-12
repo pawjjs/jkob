@@ -5,9 +5,11 @@ export function useGames() {
     const loading = ref(false);
     const creating = ref(false);
     const error = ref("");
+    const connectionStatus = ref("Łączenie z lobby…");
 
     let socket;
     let joining = false;
+    let leaving = false;
 
     async function fetchGames() {
         loading.value = true;
@@ -59,10 +61,40 @@ export function useGames() {
         }
     }
 
+    async function leaveGame(gameId, playerId) {
+        if (leaving) return;
+
+        leaving = true;
+        error.value = "";
+
+        try {
+            const response = await fetch(`/api/games/${gameId}/players/${playerId}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.error || "Nie udało się opuścić pokoju");
+            }
+
+            if (socket?.readyState !== WebSocket.OPEN) {
+                await fetchGames();
+            }
+        } catch (err) {
+            error.value = err.message;
+        } finally {
+            leaving = false;
+        }
+    }
+
     function connectLobby(onGameUpdated) {
         const url = new URL("/ws", window.location.href);
         url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
         socket = new WebSocket(url);
+
+        socket.addEventListener("open", () => {
+            connectionStatus.value = "Połączono z lobby";
+        });
 
         socket.addEventListener("message", ({ data }) => {
             let message;
@@ -90,7 +122,7 @@ export function useGames() {
         });
 
         socket.addEventListener("close", () => {
-            if (joining) error.value = "Przerwano połączenie z lobby. Odśwież stronę.";
+            connectionStatus.value = "Brak połączenia z lobby. Odśwież stronę.";
             joining = false;
         });
     }
@@ -112,5 +144,9 @@ export function useGames() {
         socket.send(JSON.stringify({ type: "game:join", gameId, playerId }));
     }
 
-    return { games, loading, creating, error, fetchGames, createGame, connectLobby, disconnectLobby, joinGame };
+    return {
+        games, loading, creating, error, connectionStatus,
+        fetchGames, createGame, joinGame, leaveGame,
+        connectLobby, disconnectLobby
+    };
 }

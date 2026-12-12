@@ -4,7 +4,7 @@ import { attachTestWebSocket } from "../ws-test/server.js";
 
 const PORT = 3000;
 const httpServer = createServer(app);
-attachTestWebSocket(httpServer);
+attachTestWebSocket(httpServer, app);
 
 httpServer.listen(PORT, () => {
     console.log(`Serwer działa: http://localhost:${PORT}`);

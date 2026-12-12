@@ -9,9 +9,9 @@ const { default: app } = await import("../src/app.js");
 const { attachTestWebSocket } = await import("../ws-test/server.js");
 const { db } = await import("../src/storage/db.js");
 
-test("WebSocket odsyła tekst, zapisuje dołączenie i aktualizuje drugiego klienta", { timeout: 5000 }, async (t) => {
+test("Oba lobby widzą utworzenie pokoju, dołączenie i wyjście gracza", { timeout: 5000 }, async (t) => {
     const server = createServer(app);
-    const wsServer = attachTestWebSocket(server);
+    const wsServer = attachTestWebSocket(server, app);
     t.after(async () => {
         for (const socket of wsServer.clients) socket.terminate();
         await new Promise(resolve => wsServer.close(resolve));
@@ -34,7 +34,6 @@ test("WebSocket odsyła tekst, zapisuje dołączenie i aktualizuje drugiego klie
     }
 
     const player = await create("/api/players", { nick: "Ala", team: "Red" });
-    const room = await create("/api/games", { name: "Lobby WS" });
     const first = new WebSocket("ws://" + address + "/ws");
     const second = new WebSocket("ws://" + address + "/ws");
     await Promise.all([once(first, "open"), once(second, "open")]);
@@ -42,6 +41,12 @@ test("WebSocket odsyła tekst, zapisuje dołączenie i aktualizuje drugiego klie
     const echo = once(first, "message");
     first.send("test ws");
     assert.equal((await echo)[0].toString(), "Odebrano: test ws");
+
+    const created = once(first, "message");
+    const visible = once(second, "message");
+    const room = await create("/api/games", { name: "Lobby WS" });
+    assert.deepEqual(JSON.parse((await created)[0]), { type: "game:updated", game: room });
+    assert.deepEqual(JSON.parse((await visible)[0]), { type: "game:updated", game: room });
 
     const joined = once(first, "message");
     const updated = once(second, "message");
@@ -62,4 +67,12 @@ test("WebSocket odsyła tekst, zapisuje dołączenie i aktualizuje drugiego klie
     const rejection = JSON.parse((await duplicate)[0]);
     assert.equal(rejection.type, "game:joinError");
     assert.equal(rejection.status, 409);
+
+    const left = once(first, "message");
+    const empty = once(second, "message");
+    const url = `http://${address}/api/games/${room.id}/players/${player.id}`;
+    const result = await fetch(url, { method: "DELETE" });
+    assert.equal(result.status, 204);
+    assert.deepEqual(JSON.parse((await left)[0]), { type: "game:updated", game: room });
+    assert.deepEqual(JSON.parse((await empty)[0]), { type: "game:updated", game: room });
 });

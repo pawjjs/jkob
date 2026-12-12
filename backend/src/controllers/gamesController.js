@@ -13,6 +13,7 @@ export async function getGames(req, res, next) {
 export async function addGame(req, res, next) {
     try {
         const game = await createGame(req.body?.name);
+        req.app.emit("game:updated", game);
         res.status(201).json(game);
     } catch (error) {
         next(error);
@@ -35,6 +36,7 @@ export async function addGamePlayer(req, res, next) {
             req.body?.playerId
         );
 
+        req.app.emit("game:updated", game);
         res.status(201).json(game);
     } catch (error) {
         next(error);
@@ -48,6 +50,8 @@ export async function removeGamePlayer(req, res, next) {
             req.params.playerId
         );
 
+        const game = await readOneGame(req.params.id);
+        req.app.emit("game:updated", game);
         res.sendStatus(204);
     } catch (error) {
         next(error);
@@ -66,6 +70,7 @@ export async function changeGameStatus(req, res, next) {
 
         const game = await startGame(req.params.id);
 
+        req.app.emit("game:updated", game);
         res.json(game);
     } catch (error) {
         next(error);
