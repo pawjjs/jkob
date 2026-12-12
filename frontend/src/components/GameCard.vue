@@ -16,7 +16,7 @@ const props = defineProps({
         }
 });
 
-const emit = defineEmits(["join"]);
+const emit = defineEmits(["join", "leave"]);
 
 const gamePlayers = computed(() => {
         return props.players.filter(player =>
@@ -70,16 +70,17 @@ const statusText = computed(() => {
             Dołącz do pokoju
         </button>
 
-        <p v-else-if="alreadyJoined">
-            Jesteś już w tym pokoju.
+        <button v-else-if="alreadyJoined && game.status === 'waiting'"
+                @click="emit('leave', game.id)">
+            Opuść pokój
+        </button>
+
+        <p v-else-if="game.status === 'playing'">
+            Gra została rozpoczęta.
         </p>
 
         <p v-else-if="isFull">
             Pokój jest pełny.
-        </p>
-
-        <p v-else-if="game.status === 'playing'">
-            Gra została rozpoczęta.
         </p>
     </article>
 </template>
