@@ -28,7 +28,7 @@ app.use(session({
     rolling: true,
     cookie: {
         httpOnly: true,
-        secure: true,
+        secure: false,
         sameSite: "lax",
         maxAge: 1000 * 60 * 60
     }
