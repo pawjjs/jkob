@@ -7,6 +7,7 @@ export function createUserRepository(db) {
     const existsByUsernameQuery = db.prepare('SELECT COUNT(*) AS count FROM users  WHERE username = ?');
     const checkLoginAndPasswordQuery = db.prepare('SELECT * FROM users WHERE username = ? AND password = ?');
     const existsByEmailQuery = db.prepare('SELECT COUNT(*) AS count FROM users WHERE email = ?');
+    const findByUsernameQuery = db.prepare('SELECT * FROM users WHERE username = ?');
 
 
         async function existsByUsername(username) {
@@ -18,12 +19,11 @@ export function createUserRepository(db) {
         }
 
         async function checkLoginAndPassword(username, password) {
-            const user = await checkLoginAndPasswordQuery.run(username, password);
-            if(user != null) {
-                return user;
-            } else {
-                throw Error("Użytkownik o podanej nazwie nie istnieje.");
+            const user = findByUsernameQuery.get(username);
+            if (!user || !(await argon2.verify(user.password, password))) {
+            throw Error("Nieprawidłowa nazwa użytkownika lub hasło.");
             }
+            return user;
         }
 
         async function save(user) {

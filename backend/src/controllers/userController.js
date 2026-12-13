@@ -33,26 +33,36 @@ export function createUserController(userService) {
                     return res.status(500).json({ error: "Wystąpił błąd podczas rejestracji użytkownika." });
                 }
         },
-            async loginUser(req, res) {
-            const { username, password } = req.body;
+            async loginUser(req, res, next) {
+            const { username, password } = req.body ?? {};
+
+            if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
+                return res.status(400).json({ error: "Podaj nazwę użytkownika i hasło." });
+            }
+
+            let user;
             try {
-                const user = await userService.loginUser(username, password);
-                
-                console.log(user)
-                //todo autoryzacja, sesja + role
-                
-                req.session.save(err => {
-                    if (err) return res.status(500).end();
-                    res.json({ user });
-                });
-                
-                console.log("Logowanie udane.")
-                return res.status(200).json({ user, accessToken, message: "Zalogowano pomyślnie!" });
+                user = await userService.loginUser(username, password);
             } catch (error) {
-                console.error("Błąd podczas logowania użytkownika:", error);
                 return res.status(401).json({ error: "Nieprawidłowa nazwa użytkownika lub hasło." });
             }
 
+        
+            req.session.regenerate(err => {
+                if (err) return next(err);
+
+                req.session.userId = user.id;
+                req.session.role = user.role;
+
+                req.session.save(err => {
+                    if (err) return next(err);
+
+                    return res.json({
+                        message: "Zalogowano pomyślnie!",
+                        user: { id: user.id, username: user.username, role: user.role }
+                    });
+                });
+            });
     }
 }
 }
