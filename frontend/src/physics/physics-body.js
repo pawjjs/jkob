@@ -2,7 +2,7 @@
 // ta klasa zarzadza tylko swoimi predkosciami, pozycjami na podstawie predkosci zarzadza physics-world.js
 // wszystkie bounding boxy do kolizji sa prostokatami gdzie punkty x,y sa w lewym gornym rogu
 export class PhysicsBody {
-    constructor(id, x, y, w, h, vx = 0, vy = 0, onGround = false, moveSpeed = 300, jumpSpeed = 650, gravity = 1800, maxClimb = 15) {
+    constructor(id, x, y, w, h, vx = 0, vy = 0, onGround = false, moveSpeed = 100, jumpSpeed = 300, gravity = 1800, maxClimb = 2) {
         this.id = id;
         this.x = x;
         this.y = y;

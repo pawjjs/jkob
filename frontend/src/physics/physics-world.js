@@ -58,25 +58,51 @@ export class PhysicsWorld {
 
         for (let i = 0; i < steps; i++) {
             if (sx !== 0) {
-                // let up = 0;
-                // while (up <= physObj.maxClimb && this.isColliding(physObj.x, physObj.y, physObj.w, physObj.h)) {
-                //     physObj.x += sx
-                //     // i do gory jak??
-                // }
-                let new_x = physObj.x + sx
+                let new_x = physObj.x + sx;
+
+                // jesli nie moze sie ruszyc w bok
                 if (this.isColliding(new_x, physObj.y, physObj.w, physObj.h)) {
-                    new_x = physObj.x
+                    // pochylenie podlogi w gore
+                    if (physObj.onGround) {
+                        let climbHeight = 0;
+                        for (let j = 1; j <= physObj.maxClimb; j++) {
+                            climbHeight = j;
+                            if (!this.isColliding(new_x, physObj.y - climbHeight, physObj.w, physObj.h)) {
+                                physObj.x = new_x;
+                                physObj.y = physObj.y - climbHeight;
+                                break;
+                            }
+                        }
+                    }
+                    new_x = physObj.x;
+                }
+                // pochylenie podlogi w dol
+                else {
+                    if (physObj.onGround && physObj.vy >= 0 && !this.isColliding(new_x, physObj.y + 1, physObj.w, physObj.h)) {
+                        physObj.onGround = false;
+                        for (let j = 1; j <= physObj.maxClimb; j++) {
+                            let stickHeight = j;
+                            if (this.isColliding(new_x, physObj.y + stickHeight, physObj.w, physObj.h)) {
+                                physObj.y = physObj.y + stickHeight-1;
+                                physObj.onGround = true;
+                                break;
+                            }
+                        }
+                    }
                 }
                 physObj.x = new_x;
             }
             if (sy !== 0) {
-                let new_y = physObj.y + sy
+                let new_y = physObj.y + sy;
                 if (this.isColliding(physObj.x, new_y, physObj.w, physObj.h)) {
-                    new_y = physObj.y
+                    physObj.vy = 0;
+                    new_y = physObj.y;
+                    if (sy > 0) {
+                        physObj.onGround = true;
+                    }
                 }
                 physObj.y = new_y;
             }
-            
         }
     }
 }
