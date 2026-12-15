@@ -5,9 +5,6 @@ import { PhysicsWorld } from "./physics-world.js";
 let body = new PhysicsBody(0, 0, 0, 32, 32, 0, 0, 0, 300, 1000, 3);
 let world = new PhysicsWorld(4000, 4000);
 let averageDt = 0.033
-// logBody(physObj) {
-//     console.log("Pozycja: " )
-// }
 
 world.add(body);
 console.log(body);

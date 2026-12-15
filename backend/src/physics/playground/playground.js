@@ -15,7 +15,7 @@ const codeDefaults = (() => {
     return { moveSpeed: b.moveSpeed, jumpSpeed: b.jumpSpeed, gravity: b.gravity, maxClimb: b.maxClimb, w: 16, h: 20 };
 })();
 const settings = Object.assign(
-    { map: Object.keys(MAPS)[0], brush: 6, strength: 600, hz: "60", timeScale: 1, zoom: 1, showTrail: true, showPixels: false, showVel: true },
+    { map: Object.keys(MAPS)[0], brush: 6, strength: 400, hz: "60", timeScale: 1, zoom: 1, showTrail: true, showPixels: false, showVel: true },
     codeDefaults,
     JSON.parse(localStorage.getItem(STORE_KEY) || "{}"),
 );
