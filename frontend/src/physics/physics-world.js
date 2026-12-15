@@ -38,6 +38,7 @@ export class PhysicsWorld {
 
     stepObject(physObj, dt) {
         physObj.applyInput(dt);
+        physObj.applyGravity(dt);
         this.moveObject(physObj, dt);
     }
 

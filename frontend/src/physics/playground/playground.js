@@ -2,6 +2,7 @@
 // Tymczasowe narzedzie - nie do commita.
 import { PhysicsBody } from "../physics-body.js";
 import { PhysicsWorld } from "../physics-world.js";
+import { Vector } from "../physics-math.js";
 import { MAPS, W, H } from "./maps.js";
 
 const STORE_KEY = "physPlayground.v1";
@@ -14,7 +15,7 @@ const codeDefaults = (() => {
     return { moveSpeed: b.moveSpeed, jumpSpeed: b.jumpSpeed, gravity: b.gravity, maxClimb: b.maxClimb, w: 16, h: 20 };
 })();
 const settings = Object.assign(
-    { map: Object.keys(MAPS)[0], brush: 6, hz: "60", timeScale: 1, zoom: 1, showTrail: true, showPixels: false, showVel: true },
+    { map: Object.keys(MAPS)[0], brush: 6, strength: 600, hz: "60", timeScale: 1, zoom: 1, showTrail: true, showPixels: false, showVel: true },
     codeDefaults,
     JSON.parse(localStorage.getItem(STORE_KEY) || "{}"),
 );
@@ -166,7 +167,14 @@ view.addEventListener("pointerdown", (e) => {
         trail.length = 0;
         return;
     }
-    painting = e.button === 2 ? -1 : 1;
+    // PPM: popchniecie ciala w strone kursora przez body.addVelocity
+    if (e.button === 2) {
+        push(p);
+        return;
+    }
+    if (e.button !== 0) return;
+    // LPM rysuje, Ctrl+LPM sciera
+    painting = e.ctrlKey ? -1 : 1;
     lastPaint = p;
     view.setPointerCapture(e.pointerId);
     paintLine(p, p, painting === 1 ? 1 : 0);
@@ -180,6 +188,20 @@ view.addEventListener("pointermove", (e) => {
 view.addEventListener("pointerup", () => { painting = 0; });
 view.addEventListener("pointerleave", () => { mouse = null; });
 let mouse = null;
+let lastPush = null; // do narysowania na chwile kierunku ostatniego popchniecia
+
+function push(p) {
+    const cx = body.x + body.w / 2, cy = body.y + body.h / 2;
+    const dir = new Vector(p.x - cx, p.y - cy);
+    try {
+        body.addVelocity(dir, settings.strength);
+    } catch (err) {
+        setPaused(true);
+        showError(err, "body.addVelocity()");
+        return;
+    }
+    lastPush = { x0: cx, y0: cy, x1: p.x, y1: p.y, t: performance.now() };
+}
 
 // ---------- petla symulacji ----------
 let paused = false;
@@ -321,6 +343,30 @@ function render() {
         ctx.stroke();
     }
 
+    // celownik popchniecia: linia od srodka ciala do kursora
+    if (mouse) {
+        ctx.strokeStyle = "#ff8ad855";
+        ctx.lineWidth = 1 / z;
+        ctx.setLineDash([4 / z, 4 / z]);
+        ctx.beginPath();
+        ctx.moveTo(body.x + body.w / 2, body.y + body.h / 2);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+    // ostatnie popchniecie (zanika przez 0.6 s)
+    if (lastPush) {
+        const age = (performance.now() - lastPush.t) / 600;
+        if (age < 1) {
+            ctx.strokeStyle = `rgba(255,138,216,${1 - age})`;
+            ctx.lineWidth = 2.5 / z;
+            ctx.beginPath();
+            ctx.moveTo(lastPush.x0, lastPush.y0);
+            ctx.lineTo(lastPush.x1, lastPush.y1);
+            ctx.stroke();
+        } else lastPush = null;
+    }
+
     // podglad pedzla
     if (mouse) {
         ctx.strokeStyle = "#ffffff66";
@@ -387,10 +433,10 @@ function renderGraph() {
 }
 
 // ---------- bledy z kodu fizyki ----------
-function showError(err) {
+function showError(err, where = "world.step()") {
     const el = $("error");
     const stack = (err && err.stack ? err.stack : String(err)).split("\n").slice(0, 6).join("\n");
-    el.textContent = `Błąd w world.step() — symulacja zatrzymana (R = respawn, P = wznów)\n\n${stack}`;
+    el.textContent = `Błąd w ${where} — symulacja zatrzymana (R = respawn, P = wznów)\n\n${stack}`;
     el.classList.add("show");
 }
 function clearError() {
@@ -422,7 +468,7 @@ mapSel.value = settings.map;
 mapSel.addEventListener("change", () => { settings.map = mapSel.value; save(); loadMap(settings.map, false); mapSel.blur(); });
 $("reloadMap").addEventListener("click", () => loadMap(settings.map, false));
 
-for (const id of ["brush", "moveSpeed", "jumpSpeed", "gravity", "maxClimb", "w", "h"]) bindRange(id);
+for (const id of ["brush", "strength", "moveSpeed", "jumpSpeed", "gravity", "maxClimb", "w", "h"]) bindRange(id);
 bindRange("timeScale", (v) => `${v.toFixed(2)}×`);
 bindRange("zoom", (v) => `${v}×`);
 for (const id of ["showTrail", "showPixels", "showVel"]) bindCheck(id);

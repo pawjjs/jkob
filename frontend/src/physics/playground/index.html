@@ -44,7 +44,7 @@
             <span><kbd>R</kbd> respawn</span>
             <span><kbd>P</kbd> pauza</span>
             <span><kbd>N</kbd> 1 krok</span>
-            <span>LPM rysuj · PPM gum · <kbd>Shift</kbd>+klik teleport</span>
+            <span>LPM rysuj · <kbd>Ctrl</kbd>+LPM gum · PPM popchnij w stronę kursora · <kbd>Shift</kbd>+klik teleport</span>
             <span id="paused">PAUZA</span>
         </div>
         <div id="error"></div>
@@ -56,6 +56,9 @@
             <button id="reloadMap" title="Wczytaj mape od nowa (kasuje rysunki)">Reset mapy</button>
         </div>
         <div class="row"><span>Pędzel</span><input id="brush" type="range" min="1" max="40" step="1"><output></output></div>
+
+        <h2>Popchnięcie (PPM)</h2>
+        <div class="row"><span>strength</span><input id="strength" type="range" min="0" max="3000" step="25"><output></output></div>
 
         <h2>Ciało (PhysicsBody)</h2>
         <div class="row"><span>moveSpeed</span><input id="moveSpeed" type="range" min="0" max="1000" step="10"><output></output></div>
