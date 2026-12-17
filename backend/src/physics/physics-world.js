@@ -13,6 +13,10 @@ export class PhysicsWorld {
     add(physObj) {this.objects.set(physObj.id, physObj); }
     remove(objId) {this.objects.delete(objId); }
 
+    removeTerrain(x, y) {
+        this.mapData[y * this.width + x] = 0;
+    }
+
     isSolid(x, y) {
         // boki i dol mapy sa solidne
         if (x < 0 || x >= this.width || y >= this.height) return true;
@@ -42,6 +46,26 @@ export class PhysicsWorld {
         this.moveObject(physObj, dt);
     }
 
+    removePointsInRadius(centerX, centerY, radius) {
+        let currentX = centerX - radius;
+        let currentY = centerY - radius;
+
+        for (let i = 0; i<2*radius; i++) {
+            currentX = currentX + i;
+            for (let j = 0; j<2*radius; j++) {
+                currentY = currentY + j;
+
+                let distX = centerX - currentX;
+                let distY = centerY - currentY;
+                let dist = Math.sqrt(distX*distX + distY*distY);
+
+                if (dist <= radius) {
+
+                }
+            }
+        }
+    }
+
     moveObject(physObj, dt) {
         const wasOnGround = physObj.onGround;
         // Ile obiekt chce sie poruszyc w danym kierunku
@@ -60,7 +84,6 @@ export class PhysicsWorld {
         for (let i = 0; i < steps; i++) {
             if (sx !== 0) {
                 let new_x = physObj.x + sx;
-
                 // jesli nie moze sie ruszyc w bok
                 if (this.isColliding(new_x, physObj.y, physObj.w, physObj.h)) {
                     // pochylenie podlogi w gore
