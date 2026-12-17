@@ -8,5 +8,6 @@
     position: absolute;
     top: 30px;
     right: 30px;
+    height: 10rem;
 }
 </style>

@@ -22,3 +22,9 @@ export function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Brak autoryzacji. Zaloguj się, aby uzyskać dostęp.' });
 }
 
+export function requireAdmin(req,res,next){
+    if(req.session.role = "ADMIN"){
+        return next();
+    }
+    return res.status(403).json({ error: 'Brak statusu ADMIN'});
+}
